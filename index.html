@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CandyPanel</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:url("bg.jpg") center/cover no-repeat fixed;
+    color:#fff;
+    text-align:center;
+}
+.panel{
+    width:360px;
+    background:rgba(0,0,0,0.7);
+    padding:20px;
+    border-radius:12px;
+    color:#fff;
+    margin:40px auto;
+}
+input,button{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border:none;
+    border-radius:6px;
+}
+button{
+    background:#ff4fd8;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+}
+#sonuc{
+    margin-top:15px;
+    max-height:300px;
+    overflow:auto;
+    background:#111;
+    padding:10px;
+    border-radius:6px;
+    font-size:13px;
+}
+.kayit{
+    border-bottom:1px solid #333;
+    padding-bottom:8px;
+    margin-bottom:8px;
+}
+#anaSayfa, #sorguPanel, #kayitPanel, #girisPanel {
+    display:none;
+}
+h2.siteBaslik{
+    font-size:28px;
+    color:#ff4fd8;
+    margin-bottom:20px;
+}
+</style>
+</head>
+<body>
+
+<audio src="anime.mp3" autoplay loop></audio>
+
+<!-- Giriş Paneli -->
+<div class="panel" id="girisPanel">
+    <h2 class="siteBaslik">CandyPanel</h2>
+    <h3>Giriş Yap</h3>
+    <input id="gKullaniciAdi" placeholder="Kullanıcı Adı">
+    <input id="gSifre" type="password" placeholder="Şifre">
+    <button onclick="girisYap()">Giriş Yap</button>
+    <p>Hesabınız yok mu? <button onclick="gosterKayit()">Kayıt Ol</button></p>
+</div>
+
+<!-- Kayıt Paneli -->
+<div class="panel" id="kayitPanel">
+    <h2 class="siteBaslik">CandyPanel</h2>
+    <h3>Kayıt Ol</h3>
+    <input id="kullaniciAdi" placeholder="Kullanıcı Adı">
+    <input id="kSifre" type="password" placeholder="Şifre">
+    <button onclick="kayitOl()">Kayıt Ol</button>
+    <button onclick="geriGiris()">Geri</button>
+</div>
+
+<!-- Ana Sayfa -->
+<div id="anaSayfa" class="panel">
+    <h2 class="siteBaslik">CandyPanel</h2>
+    <h3>Tercih Ettiğiniz İçin Teşekkürler!</h3>
+    <button onclick="gosterSorgu()">Sorgu Paneline Git</button>
+</div>
+
+<!-- Sorgu Paneli -->
+<div id="sorguPanel" class="panel">
+    <h2 class="siteBaslik">CandyPanel</h2>
+    <h3>Sorgu</h3>
+    <input id="ad" placeholder="Ad">
+    <input id="soyad" placeholder="Soyad">
+    <input id="il" placeholder="İl">
+    <input id="ilce" placeholder="İlçe">
+    <button id="sorgulaBtn">Sorgula</button>
+    <div id="sonuc">Hazır</div>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('users')) || [];
+
+// Kayıt/Giriş Fonksiyonları
+function gosterKayit(){
+    document.getElementById('girisPanel').style.display='none';
+    document.getElementById('kayitPanel').style.display='block';
+}
+function geriGiris(){
+    document.getElementById('kayitPanel').style.display='none';
+    document.getElementById('girisPanel').style.display='block';
+}
+
+function kayitOl(){
+    const username = document.getElementById('kullaniciAdi').value.trim();
+    const password = document.getElementById('kSifre').value.trim();
+    if(!username || !password){
+        alert("Kullanıcı adı ve şifre girin!");
+        return;
+    }
+    if(users.some(u => u.username === username)){
+        alert("Bu kullanıcı adı zaten kayıtlı!");
+        return;
+    }
+    users.push({username, password});
+    localStorage.setItem('users', JSON.stringify(users));
+    alert("Kayıt başarılı!");
+    kayitPanelGizle();
+    anaSayfaAc();
+}
+
+function kayitPanelGizle(){
+    document.getElementById('kayitPanel').style.display='none';
+    document.getElementById('girisPanel').style.display='none';
+}
+
+function girisYap(){
+    const username = document.getElementById('gKullaniciAdi').value.trim();
+    const password = document.getElementById('gSifre').value.trim();
+    const user = users.find(u => u.username === username && u.password === password);
+    if(!user){
+        alert("Kullanıcı adı veya şifre yanlış!");
+        return;
+    }
+    kayitPanelGizle();
+    anaSayfaAc();
+}
+
+function anaSayfaAc(){
+    document.getElementById('anaSayfa').style.display='block';
+}
+
+function gosterSorgu(){
+    document.getElementById('anaSayfa').style.display='none';
+    document.getElementById('sorguPanel').style.display='block';
+}
+
+// Sorgu Verileri
+const data = [
+  {tc:"36886047372", ad:"AHMET", soyad:"SEVER", dogum:"5.3.1986", il:"BURSA", ilce:"İNEGÖL", anne_ad:"SEVİM", anne_tc:"36889047218", baba_ad:"METİN", baba_tc:"36901046830"},
+  {tc:"31450238286", ad:"AHMET", soyad:"SEVER", dogum:"16.9.1975", il:"BURSA", ilce:"KARACABEY", anne_ad:"SABİHA", anne_tc:"31462237840", baba_ad:"KASIM", baba_tc:"31468237622"},
+  {tc:"11111111111", ad:"AHMET", soyad:"SEVER", dogum:"1.1.2000", il:"İSTANBUL", ilce:"KADIKÖY", anne_ad:"ANNE1", anne_tc:"22222222222", baba_ad:"BABA1", baba_tc:"33333333333"}
+];
+
+// Sorgula butonuna event
+document.getElementById('sorgulaBtn').addEventListener('click', function(){
+    const ad = document.getElementById("ad").value.toUpperCase();
+    const soyad = document.getElementById("soyad").value.toUpperCase();
+    const il = document.getElementById("il").value.toUpperCase();
+    const ilce = document.getElementById("ilce").value.toUpperCase();
+    const sonucDiv = document.getElementById("sonuc");
+    sonucDiv.innerHTML = "";
+
+    // Ad ve Soyad ile filtrele
+    let filtre = data.filter(k =>
+        (!ad || k.ad.includes(ad)) &&
+        (!soyad || k.soyad.includes(soyad))
+    );
+
+    if(filtre.length === 0){
+        sonucDiv.innerHTML = "<b>Kayıt bulunmadı</b>";
+        return;
+    }
+
+    // İl/İlçe girilmişse sadece tam eşleşen ilk kaydı göster
+    if(il || ilce){
+        filtre = filtre.filter(k =>
+            (!il || k.il.includes(il)) &&
+            (!ilce || k.ilce.includes(ilce))
+        );
+        if(filtre.length === 0){
+            sonucDiv.innerHTML = "<b>İl/İlçe eşleşmesi bulunamadı</b>";
+            return;
+        }
+        const k = filtre[0];
+        sonucDiv.innerHTML = `
+        <div class="kayit">
+        TC: ${k.tc}<br>
+        Ad: ${k.ad}<br>
+        Soyad: ${k.soyad}<br>
+        Doğum: ${k.dogum}<br>
+        İl: ${k.il}<br>
+        İlçe: ${k.ilce}<br>
+        Anne: ${k.anne_ad} (${k.anne_tc})<br>
+        Baba: ${k.baba_ad} (${k.baba_tc})
+        </div>`;
+    } else {
+        // İl/İlçe boşsa tüm sonuçları göster
+        filtre.forEach(k => {
+            sonucDiv.innerHTML += `
+            <div class="kayit">
+            TC: ${k.tc}<br>
+            Ad: ${k.ad}<br>
+            Soyad: ${k.soyad}<br>
+            Doğum: ${k.dogum}<br>
+            İl: ${k.il}<br>
+            İlçe: ${k.ilce}<br>
+            Anne: ${k.anne_ad} (${k.anne_tc})<br>
+            Baba: ${k.baba_ad} (${k.baba_tc})
+            </div>`;
+        });
+    }
+});
+</script>
+
+<script>
+// Başlangıçta giriş paneli gösterilecek
+document.getElementById('girisPanel').style.display='block';
+</script>
+
+</body>
+</html>
